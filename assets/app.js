@@ -72,53 +72,6 @@
   }
 
   /* ---------------------------------------------------------
-     Counters
-     --------------------------------------------------------- */
-  var counters = document.querySelectorAll("[data-count]");
-
-  function runCounter(el) {
-    var target = parseFloat(el.dataset.count) || 0;
-    var suffix = el.dataset.suffix || "";
-    var pad = parseInt(el.dataset.pad || "0", 10);
-    var duration = 1500;
-    var start = null;
-
-    function format(value) {
-      var text = String(Math.round(value));
-      if (pad && text.length < pad) text = "0".repeat(pad - text.length) + text;
-      return text + suffix;
-    }
-
-    if (reduceMotion) {
-      el.textContent = format(target);
-      return;
-    }
-
-    function tick(ts) {
-      if (start === null) start = ts;
-      var t = Math.min((ts - start) / duration, 1);
-      var eased = 1 - Math.pow(1 - t, 4);
-      el.textContent = format(target * eased);
-      if (t < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  if ("IntersectionObserver" in window) {
-    var counterObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          runCounter(entry.target);
-          counterObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.6 });
-    counters.forEach(function (el) { counterObserver.observe(el); });
-  } else {
-    counters.forEach(function (el) { el.textContent = el.dataset.count + (el.dataset.suffix || ""); });
-  }
-
-  /* ---------------------------------------------------------
      Hero dimension field — perspective dot grid
      --------------------------------------------------------- */
   var canvas = document.getElementById("dimension-field");
